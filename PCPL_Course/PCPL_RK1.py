@@ -59,31 +59,33 @@ houses_streets = [
 ]
 
 
-def main():
-    """Основная функция"""
+def get_one_to_many(streets, houses):
+    """Соединение данных один-ко-многим"""
+    return [(h.number, h.area, s.name)
+            for s in streets
+            for h in houses
+            if h.street_id == s.id]
 
-    # Соединение данных один-ко-многим
-    one_to_many = [(h.number, h.area, s.name)
-                   for s in streets
-                   for h in houses
-                   if h.street_id == s.id]
 
-    # Соединение данных многие-ко-многим
+def get_many_to_many(streets, houses, houses_streets):
+    """Соединение данных многие-ко-многим"""
     many_to_many_temp = [(s.name, hs.street_id, hs.house_id)
                          for s in streets
                          for hs in houses_streets
                          if s.id == hs.street_id]
 
-    many_to_many = [(h.number, h.area, street_name)
-                    for street_name, street_id, house_id in many_to_many_temp
-                    for h in houses if h.id == house_id]
+    return [(h.number, h.area, street_name)
+            for street_name, street_id, house_id in many_to_many_temp
+            for h in houses if h.id == house_id]
 
-    print('Задание А1')
-    # Список всех связанных домов и улиц, отсортированный по улицам
-    res_11 = sorted(one_to_many, key=itemgetter(2))
-    print(res_11)
 
-    print('\nЗадание А2')
+def task_a1(one_to_many):
+    """Список всех связанных домов и улиц, отсортированный по улицам"""
+    return sorted(one_to_many, key=itemgetter(2))
+
+
+def task_a2(streets, one_to_many):
+    """Улицы с суммарной площадью домов, отсортированные по убыванию"""
     res_12_unsorted = []
     # Перебираем все улицы
     for s in streets:
@@ -98,10 +100,11 @@ def main():
             res_12_unsorted.append((s.name, s_areas_sum))
 
     # Сортировка по суммарной площади
-    res_12 = sorted(res_12_unsorted, key=itemgetter(1), reverse=True)
-    print(res_12)
+    return sorted(res_12_unsorted, key=itemgetter(1), reverse=True)
 
-    print('\nЗадание А3')
+
+def task_a3(streets, many_to_many):
+    """Улицы со словом 'улица' в названии и списки их домов"""
     res_13 = {}
     # Перебираем все улицы
     for s in streets:
@@ -114,7 +117,22 @@ def main():
             # ключ - улица, значение - список домов
             res_13[s.name] = s_houses_numbers
 
-    print(res_13)
+    return res_13
+
+
+def main():
+    """Основная функция"""
+    one_to_many = get_one_to_many(streets, houses)
+    many_to_many = get_many_to_many(streets, houses, houses_streets)
+
+    print('Задание А1')
+    print(task_a1(one_to_many))
+
+    print('\nЗадание А2')
+    print(task_a2(streets, one_to_many))
+
+    print('\nЗадание А3')
+    print(task_a3(streets, many_to_many))
 
 
 if __name__ == '__main__':
